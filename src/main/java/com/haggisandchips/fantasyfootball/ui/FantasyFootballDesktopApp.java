@@ -149,20 +149,15 @@ public class FantasyFootballDesktopApp extends Application {
       logoutItem.setDisable(!loggedIn);
       reloadItem.setDisable(!loggedIn);
     };
-    refreshMenuState.run();
 
-    loginItem.setOnAction(event -> FplLoginDialog.showAndCaptureToken(stage).ifPresentOrElse(
-        token -> {
-          tokenHolder.set(token);
-          refreshMenuState.run();
-          reload.run();
-        },
-        refreshMenuState));
+    loginItem.setOnAction(event -> FplLoginDialog.showAndCaptureToken(stage).ifPresent(token -> {
+      tokenHolder.set(token);
+      reload.run();
+    }));
 
     logoutItem.setOnAction(event -> {
       tokenHolder.clear();
       stage.setTitle("Fantasy Football");
-      refreshMenuState.run();
       reload.run();
     });
 
@@ -173,7 +168,12 @@ public class FantasyFootballDesktopApp extends Application {
     // budget/cache the user has already chosen there.
     reloadItem.setOnAction(event -> reload.run());
 
-    return new MenuBar(new Menu("Account", null, loginItem, logoutItem, new SeparatorMenuItem(), reloadItem));
+    // Evaluated each time the menu opens, rather than after each login/logout, so it's right however
+    // the token was set - including by the login dialog shown at startup.
+    final Menu accountMenu = new Menu("Account", null, loginItem, logoutItem, new SeparatorMenuItem(), reloadItem);
+    accountMenu.setOnShowing(event -> refreshMenuState.run());
+
+    return new MenuBar(accountMenu);
   }
 
   private void loadSquadThenTransfers(

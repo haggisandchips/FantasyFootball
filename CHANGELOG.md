@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-11
+
+- Fix the Account menu still showing as logged out after logging in from the startup dialog.
+
 ## [1.0.5] - 2026-10-17
 
 - Disable the Account -> Reload menu item when not logged in to FPL.
